@@ -1,0 +1,38 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.9.1
+    container_name: prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - observability
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.6.6
+    container_name: loki
+    user: root
+    command:
+      - '-config.file=/etc/loki/loki.yaml'
+      - '-target=all'
+    volumes:
+      - ./loki-config.yml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+      - loki-wal:/wal
+    ports:
+      - '3100:3100'
+    networks:
+      - observability
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  loki-data:
+  loki-wal:
