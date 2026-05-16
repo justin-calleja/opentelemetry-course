@@ -91,3 +91,6 @@ volumes:
   prometheus-data:
   loki-data:
   loki-wal:
+  tempo-data:
+  grafana-data:
+
